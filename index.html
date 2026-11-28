@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Aplikasi pencatatan pemasukan dan pengeluaran pribadi.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Keuangan Pribadi</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#788397;--line:#e8edf4;--navy:#101827;--green:#138a63;--red:#d44d5c;--blue:#4169e1;--shadow:0 8px 28px rgba(24,39,75,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:25px 18px 34px;border-radius:0 0 25px 25px}
+.wrap{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:18px;font-weight:750;letter-spacing:.2px}.sub{font-size:12px;color:#b9c4d5;margin-top:4px}
+.monthbox{display:flex;align-items:center;gap:8px;margin-top:22px}.monthbox input{background:#263246;border:1px solid #3b4960;color:white;padding:9px 11px;border-radius:10px;font:inherit}
+main{max-width:760px;margin:-17px auto 30px;padding:0 14px}
+.balance{background:linear-gradient(135deg,#263d67,#17243a);color:#fff;padding:20px;border-radius:18px;box-shadow:var(--shadow)}
+.label{font-size:12px;color:#c3cde0}.amount{font-size:30px;font-weight:800;margin:5px 0 15px;letter-spacing:.2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:rgba(255,255,255,.09);padding:11px;border-radius:12px}.stat b{display:block;font-size:16px;margin-top:4px}.income{color:#6ce0b2}.expense{color:#ff9ca6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.panel{background:var(--card);border-radius:16px;padding:16px;box-shadow:var(--shadow);min-width:0}.panel h2{font-size:15px;margin:0 0 12px}.full{grid-column:1/-1}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.sectionhead h2{margin:0}
+.rows{display:flex;flex-direction:column;gap:10px}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px}.row span:first-child{color:#566176}.row strong{white-space:nowrap;font-size:13px}.bar{height:6px;background:#edf1f6;border-radius:8px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;border-radius:8px;background:var(--green)}.expensebars .bar i{background:var(--red)}
+form{display:grid;gap:10px}.switch{display:grid;grid-template-columns:1fr 1fr;background:#f0f3f8;padding:4px;border-radius:12px}.switch button{border:0;background:transparent;padding:10px;border-radius:9px;font-weight:700;color:var(--muted);font:inherit}.switch button.active[data-type="income"]{background:#e0f6ed;color:#08754f}.switch button.active[data-type="expense"]{background:#ffeaed;color:#b72f42}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:inherit;font-size:14px;min-width:0}label{font-size:12px;color:var(--muted);display:block;margin:0 0 5px}
+.btn{border:0;background:var(--blue);color:#fff;border-radius:11px;padding:13px;font-weight:750;font:inherit;cursor:pointer}.btn:active{transform:scale(.99)}
+.list{display:flex;flex-direction:column}.tx{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.tx:last-child{border-bottom:0}.txname{font-size:14px;font-weight:650}.txmeta{font-size:11px;color:var(--muted);margin-top:3px}.txright{text-align:right;white-space:nowrap}.txright b{font-size:14px}.del{border:0;background:none;color:#9aa4b4;font-size:12px;padding:5px 0 0;cursor:pointer}
+.empty{font-size:13px;color:var(--muted);padding:14px 0;text-align:center}.foot{font-size:11px;color:var(--muted);text-align:center;padding:18px 8px 4px;line-height:1.5}
+.smallbtn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 9px;font-size:12px;color:#526078}
+@media(max-width:420px){.amount{font-size:26px}.panel{padding:13px}.grid{gap:9px}.row{font-size:12px}.row strong{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><div class="brand">KEUANGAN PRIBADI</div><div class="sub">Catat uang masuk dan uang keluar.</div></div><div style="font-size:25px">▦</div></div>
+ <div class="monthbox"><span style="font-size:12px;color:#c3cde0">Periode kalender</span><input id="month" type="month"></div>
+</div></header>
+<main>
+ <section class="balance">
+  <div class="label">SALDO BERSIH BULAN INI</div><div class="amount" id="balance">Rp0</div>
+  <div class="stats">
+   <div class="stat"><span class="label">Total pemasukan</span><b class="income" id="incomeTotal">Rp0</b></div>
+   <div class="stat"><span class="label">Total pengeluaran</span><b class="expense" id="expenseTotal">Rp0</b></div>
+  </div>
+ </section>
+ <div class="grid">
+  <section class="panel"><h2>➕ Pemasukan per sumber</h2><div class="rows" id="incomeBreakdown"></div></section>
+  <section class="panel"><h2>➖ Pengeluaran per kategori</h2><div class="rows expensebars" id="expenseBreakdown"></div></section>
+  <section class="panel full">
+   <div class="sectionhead"><h2>Tambah transaksi</h2></div>
+   <form id="form">
+    <div class="switch"><button type="button" class="active" data-type="income">Uang masuk (+)</button><button type="button" data-type="expense">Uang keluar (−)</button></div>
+    <div><label for="category">Sumber / kategori</label><select id="category"></select></div>
+    <div><label for="amount">Jumlah (Rp)</label><input id="amount" type="number" min="1" step="1" placeholder="Contoh: 50000" required inputmode="numeric"></div>
+    <div><label for="date">Tanggal transaksi</label><input id="date" type="date" required></div>
+    <button class="btn" type="submit">Simpan transaksi</button>
+   </form>
+  </section>
+  <section class="panel full">
+   <div class="sectionhead"><h2>Riwayat transaksi</h2><span id="txCount" class="sub" style="color:#788397"></span></div>
+   <div id="transactions" class="list"></div>
+  </section>
+ </div>
+ <div class="foot">Data disimpan di browser/perangkat ini. Jika data browser dihapus atau aplikasi dibuka di perangkat lain, data tidak otomatis ikut berpindah. Simpan cadangan secara berkala dengan fitur ekspor.</div>
+ <div style="display:flex;gap:8px;justify-content:center;margin:10px 0 24px"><button class="smallbtn" id="export">Ekspor cadangan</button><label class="smallbtn" style="margin:0;cursor:pointer">Impor cadangan<input id="import" type="file" accept="application/json" hidden></label></div>
+</main>
+<script>
+const incomeCats=["Maling","Dikasih","Dikasih pembeli","Uang makan","Uang mingguan"];
+const expenseCats=["Cicilan motor","WiFi","Makan","Darurat"];
+const key="keuangan_pribadi_transactions_v1";
+let txs=[]; try{txs=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){txs=[]}
+let type="income";
+const $=id=>document.getElementById(id);
+const rupiah=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+const today=new Date();
+const localDate=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+$("month").value=localDate(today).slice(0,7);$("date").value=localDate(today);
+function save(){localStorage.setItem(key,JSON.stringify(txs))}
+function setType(t){type=t;document.querySelectorAll(".switch button").forEach(b=>b.classList.toggle("active",b.dataset.type===t));fillCats()}
+function fillCats(){const cats=type==="income"?incomeCats:expenseCats;$("category").innerHTML=cats.map(c=>`<option>${c}</option>`).join("")}
+document.querySelectorAll(".switch button").forEach(b=>b.addEventListener("click",()=>setType(b.dataset.type)));
+function monthTx(){const m=$("month").value;return txs.filter(t=>t.date&&t.date.slice(0,7)===m)}
+function breakdown(items,cats){const sums=cats.map(c=>({name:c,total:items.filter(t=>t.category===c).reduce((s,t)=>s+Number(t.amount),0)}));const max=Math.max(1,...sums.map(x=>x.total));return sums.map(x=>`<div><div class="row"><span>${x.name}</span><strong>${rupiah(x.total)}</strong></div><div class="bar"><i style="width:${x.total/max*100}%"></i></div></div>`).join("")}
+function render(){
+ const items=monthTx(),ins=items.filter(t=>t.type==="income"),outs=items.filter(t=>t.type==="expense");
+ const it=ins.reduce((s,t)=>s+Number(t.amount),0),ot=outs.reduce((s,t)=>s+Number(t.amount),0);
+ $("incomeTotal").textContent=rupiah(it);$("expenseTotal").textContent=rupiah(ot);$("balance").textContent=rupiah(it-ot);
+ $("incomeBreakdown").innerHTML=breakdown(ins,incomeCats);$("expenseBreakdown").innerHTML=breakdown(outs,expenseCats);
+ $("txCount").textContent=items.length+" transaksi";
+ const sorted=[...items].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ $("transactions").innerHTML=sorted.length?sorted.map(t=>`<div class="tx"><div><div class="txname">${t.category}</div><div class="txmeta">${new Date(t.date+"T12:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}</div></div><div class="txright"><b style="color:${t.type==="income"?"var(--green)":"var(--red)"}">${t.type==="income"?"+":"−"} ${rupiah(t.amount)}</b><br><button class="del" data-del="${t.id}">Hapus</button></div></div>`).join(""):'<div class="empty">Belum ada transaksi pada bulan ini.</div>';
+ document.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{if(confirm("Hapus transaksi ini?")){txs=txs.filter(t=>t.id!==Number(b.dataset.del));save();render()}}));
+}
+$("form").addEventListener("submit",e=>{e.preventDefault();const amount=Number($("amount").value);if(!Number.isFinite(amount)||amount<=0)return;txs.push({id:Date.now(),type,category:$("category").value,amount,date:$("date").value});save();$("amount").value="";$("month").value=$("date").value.slice(0,7);render()});
+$("month").addEventListener("change",render);
+$("export").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(txs,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cadangan-keuangan.json";a.click();URL.revokeObjectURL(a.href)});
+$("import").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data)||!data.every(t=>t.type&&t.category&&t.amount&&t.date))throw Error();if(confirm("Impor cadangan akan mengganti seluruh data transaksi saat ini. Lanjutkan?")){txs=data;save();render()}}catch(err){alert("File cadangan tidak valid.")}e.target.value=""});
+fillCats();render();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.log("Service worker:", err));
+  });
+}
+</script>
+</body></html>
